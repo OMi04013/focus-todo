@@ -82,6 +82,11 @@ jobs:
       - name: Sync Capacitor
         run: npx cap sync android
 
+      # AGP 9 dropped 'proguard-android.txt', which Capacitor's Android library
+      # still references. This property re-enables it so the build can proceed.
+      - name: Allow legacy proguard file (AGP 9 workaround)
+        run: printf '\nandroid.r8.proguardAndroidTxt.disallowed=false\n' >> android/gradle.properties
+
       # ── 7. Build APK ─────────────────────────────────────────────────────
       - name: Build debug APK
         working-directory: android
