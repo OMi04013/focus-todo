@@ -1,7 +1,7 @@
 {
   "appId": "com.focustodo.app",
   "appName": "Focus",
-  "webDir": ".",
+  "webDir": "www",
   "android": {
     "allowMixedContent": false,
     "backgroundColor": "#0d0f1a",
