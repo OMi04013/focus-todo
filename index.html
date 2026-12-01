@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0d0f1a" />
+
+  <!-- SEO -->
+  <title>Focus — Personal Task Manager</title>
+  <meta name="description" content="A fast, offline-first personal to-do app. Add tasks, set due dates, track priorities, and stay on top of your day." />
+
+  <!-- PWA manifest -->
+  <link rel="manifest" href="manifest.json" />
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/roadmap.css" />
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     APP SHELL
+═══════════════════════════════════════════════════════════════════════════ -->
+<div id="app">
+
+  <!-- ── Sidebar ─────────────────────────────────────────────────────────── -->
+  <div id="sidebar-backdrop"></div>
+  <aside id="sidebar" role="navigation" aria-label="Main navigation">
+
+    <div class="sidebar-header">
+      <span class="sidebar-logo">Focus</span>
+    </div>
+
+    <!-- Built-in smart lists -->
+    <div class="sidebar-section">
+      <p class="sidebar-section-title">Views</p>
+      <ul>
+        <li><button class="sidebar-nav-btn" data-list-id="today">
+          <span class="sidebar-nav-icon">☀️</span> Today
+        </button></li>
+        <li><button class="sidebar-nav-btn" data-list-id="upcoming">
+          <span class="sidebar-nav-icon">📅</span> Upcoming
+        </button></li>
+        <li><button class="sidebar-nav-btn" data-list-id="inbox">
+          <span class="sidebar-nav-icon">📥</span> Inbox
+        </button></li>
+        <li><button class="sidebar-nav-btn" data-list-id="done">
+          <span class="sidebar-nav-icon">✓</span> Done
+        </button></li>
+        <li><button class="sidebar-nav-btn" data-list-id="__roadmap__">
+          <span class="sidebar-nav-icon">🗺️</span> Roadmap
+        </button></li>
+      </ul>
+    </div>
+
+    <!-- Custom lists (injected by JS) -->
+    <div class="sidebar-section">
+      <p class="sidebar-section-title">My Lists</p>
+      <ul id="custom-lists"></ul>
+      <button id="btn-add-list">＋ New list</button>
+    </div>
+
+    <!-- Settings -->
+    <div id="lists-panel" style="display:none"></div>
+    <div id="settings-panel" style="margin-top:auto; padding:12px 12px 20px;">
+      <p class="sidebar-section-title" style="padding-left:4px; margin-bottom:8px;">Settings</p>
+
+      <div class="settings-row">
+        <span>Theme</span>
+        <select id="theme-select" class="field-input" style="width:auto; padding:4px 28px 4px 10px;">
+          <option value="dark">Dark</option>
+          <option value="light">Light</option>
+        </select>
+      </div>
+
+      <div class="settings-row" style="gap:8px; justify-content:flex-start; flex-wrap:wrap;">
+        <button id="btn-export" class="btn-outline">⬆ Export backup</button>
+        <button id="btn-import" class="btn-outline">⬇ Import backup</button>
+        <input type="file" id="import-file" accept=".json" style="display:none" />
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- ── Main view ───────────────────────────────────────────────────────── -->
+  <main id="main" role="main">
+
+    <!-- Header -->
+    <header id="header">
+      <button id="btn-open-lists" aria-label="Open menu">☰</button>
+      <h1 id="view-title">Today</h1>
+      <button id="btn-search" aria-label="Search tasks">🔍</button>
+      <button id="btn-settings" aria-label="Settings" style="display:none">⚙️</button>
+    </header>
+
+    <!-- Search bar -->
+    <div id="search-wrap">
+      <input id="search-input" type="search" class="field-input" placeholder="Search tasks…" autocomplete="off" />
+    </div>
+
+    <!-- Task list -->
+    <div id="task-list-wrap">
+      <ul id="task-list" role="list" aria-live="polite" aria-label="Tasks"></ul>
+    </div>
+
+    <!-- Roadmap view (hidden until navigated to) -->
+    <div id="roadmap-view" style="display:none; height:100%; flex-direction:column;"></div>
+
+  </main>
+
+</div><!-- /#app -->
+
+<!-- ── Bottom nav (mobile only) ──────────────────────────────────────────── -->
+<nav id="nav" aria-label="Bottom navigation">
+  <button class="nav-item active" data-list-id="today">
+    <span class="nav-icon">☀️<span id="badge-today" class="nav-badge"></span></span>
+    <span>Today</span>
+  </button>
+  <button class="nav-item" data-list-id="upcoming">
+    <span class="nav-icon">📅</span>
+    <span>Upcoming</span>
+  </button>
+  <button class="nav-item" data-list-id="inbox">
+    <span class="nav-icon">📥</span>
+    <span>Inbox</span>
+  </button>
+  <button class="nav-item" data-list-id="__roadmap__">
+    <span class="nav-icon">🗺️</span>
+    <span>Roadmap</span>
+  </button>
+</nav>
+
+<!-- ── FAB ───────────────────────────────────────────────────────────────── -->
+<button id="fab" aria-label="Add new task">+</button>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     TASK SHEET (bottom sheet)
+═══════════════════════════════════════════════════════════════════════════ -->
+<div id="sheet-backdrop" class="sheet-backdrop" role="presentation"></div>
+
+<section id="task-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-heading">
+  <div class="sheet-drag" role="presentation"></div>
+
+  <div class="sheet-top">
+    <h2 id="sheet-heading">New Task</h2>
+    <button id="sheet-close" aria-label="Close">✕</button>
+  </div>
+
+  <form id="sheet-form" novalidate>
+
+    <!-- Title -->
+    <input id="sheet-title-input"
+           type="text"
+           class="field-title-input"
+           placeholder="What needs to be done?"
+           autocomplete="off"
+           required
+           aria-label="Task title" />
+
+    <!-- Notes -->
+    <div class="field">
+      <label class="field-label" for="sheet-notes-input">Notes</label>
+      <textarea id="sheet-notes-input"
+                class="field-input"
+                rows="2"
+                placeholder="Add details…"
+                aria-label="Task notes"></textarea>
+    </div>
+
+    <!-- Due date + Priority -->
+    <div class="field field-row">
+      <div>
+        <label class="field-label" for="sheet-due-input">Due date</label>
+        <input id="sheet-due-input"
+               type="datetime-local"
+               class="field-input"
+               aria-label="Due date and time" />
+      </div>
+      <div>
+        <label class="field-label" for="sheet-priority-input">Priority</label>
+        <select id="sheet-priority-input" class="field-input" aria-label="Priority">
+          <option value="0">None</option>
+          <option value="1">Low</option>
+          <option value="2">Medium</option>
+          <option value="3">High</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- List + Tags -->
+    <div class="field field-row">
+      <div>
+        <label class="field-label" for="sheet-list-input">List</label>
+        <select id="sheet-list-input" class="field-input" aria-label="List"></select>
+      </div>
+      <div>
+        <label class="field-label" for="sheet-tags-input">Tags</label>
+        <input id="sheet-tags-input"
+               type="text"
+               class="field-input"
+               placeholder="work, home, …"
+               aria-label="Tags, comma separated" />
+      </div>
+    </div>
+
+    <!-- Repeat -->
+    <div class="field">
+      <div class="repeat-toggle-row">
+        <label class="toggle" aria-label="Enable repeat">
+          <input type="checkbox" id="sheet-repeat-toggle" />
+          <span class="toggle-track"></span>
+        </label>
+        <span class="toggle-label">Repeat</span>
+      </div>
+      <div id="sheet-repeat-wrap" style="display:none">
+        Every
+        <input id="sheet-repeat-every" type="number" min="1" max="99" value="1" style="width:52px" aria-label="Repeat every N" />
+        <select id="sheet-repeat-unit" aria-label="Repeat unit">
+          <option value="day">days</option>
+          <option value="week" selected>weeks</option>
+          <option value="month">months</option>
+          <option value="year">years</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Subtasks -->
+    <div class="field">
+      <label class="field-label">Subtasks</label>
+      <ul id="subtask-list" role="list" aria-label="Subtasks"></ul>
+      <button type="button" id="add-subtask-btn" aria-label="Add subtask">＋ Add subtask</button>
+    </div>
+
+    <!-- Footer actions -->
+    <div class="sheet-footer">
+      <button id="sheet-delete" type="button" aria-label="Delete task" style="display:none">🗑 Delete</button>
+      <button type="submit" class="btn-primary">Save task</button>
+    </div>
+
+  </form>
+</section>
+
+<!-- ── Scripts (ES modules) ──────────────────────────────────────────────── -->
+<script type="module" src="js/main.js"></script>
+
+</body>
+</html>

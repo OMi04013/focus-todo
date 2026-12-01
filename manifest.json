@@ -1,0 +1,14 @@
+{
+  "name": "Focus — Task Manager",
+  "short_name": "Focus",
+  "description": "A fast, offline-first personal to-do app.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0d0f1a",
+  "theme_color": "#0d0f1a",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

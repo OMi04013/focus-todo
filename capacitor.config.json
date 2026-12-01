@@ -1,0 +1,20 @@
+{
+  "appId": "com.focustodo.app",
+  "appName": "Focus",
+  "webDir": ".",
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#0d0f1a",
+    "overrideUserAgent": null
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 800,
+      "backgroundColor": "#0d0f1a",
+      "showSpinner": false
+    }
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}
