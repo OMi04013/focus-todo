@@ -63,6 +63,15 @@ jobs:
         run: npm ci
 
       # ── 6. Capacitor sync ────────────────────────────────────────────────
+      # Capacitor won't accept "." as webDir, so copy the web app into www/
+      # (set "webDir": "www" in capacitor.config.json / .ts).
+      - name: Prepare www folder
+        run: |
+          mkdir -p www
+          cp index.html manifest.json sw.js www/
+          cp -r css js www/
+          ls -la www
+
       # The android/ folder isn't committed in the repo, so create it first.
       - name: Add Android platform (if missing)
         run: |
